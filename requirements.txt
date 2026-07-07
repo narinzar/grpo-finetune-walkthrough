@@ -1,0 +1,10 @@
+# Install torch first from the CUDA 12.8 wheel index (RTX 5090 / sm_120):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# then: pip install -r requirements.txt
+torch
+transformers>=4.44
+numpy
+tqdm
+matplotlib
+pytest
+python-dotenv
