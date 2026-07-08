@@ -89,27 +89,39 @@ Useful training flags: `--model` (swap the base model), `--beta` (KL weight),
 
 ## Results
 
-Numbers below are produced by running the commands above; this repo ships the
-code, run it to populate them.
+The numbers below come from a minimal-scale demo run on a single RTX 5090 with
+`Qwen/Qwen2.5-0.5B-Instruct` as the base model, trained from scratch with the
+GRPO code in this repo: 20 steps, group size 4, 2 prompts per step,
+`max_new_tokens` 64, on the verifiable arithmetic task, evaluated on 80 held-out
+items.
 
-| Metric                        | Value       |
-| ----------------------------- | ----------- |
-| Eval exact-match accuracy before | TBD (run) |
-| Eval exact-match accuracy after  | TBD (run) |
-| Formatted-answer rate before     | TBD (run) |
-| Formatted-answer rate after      | TBD (run) |
+| Metric                           | Value        |
+| -------------------------------- | ------------ |
+| Eval exact-match accuracy before | 0.000 (0/80) |
+| Eval exact-match accuracy after  | 0.013 (1/80) |
+| Formatted-answer rate before     | 0/80         |
+| Formatted-answer rate after      | 0/80         |
+| Mean reward, step 0              | 0.125        |
+| Mean reward, step 19             | 0.250        |
+| pytest                           | 17 passed    |
 
-Expected qualitative behavior:
+![Reward curve over 20 GRPO steps](docs/reward_curve.png)
 
-- **Reward curve** (`outputs/reward_curve.png`): mean reward should rise over
-  training as the policy learns to produce correct, well-formatted answers,
-  then plateau. Some step-to-step noise is normal because each step samples a
-  fresh small batch of prompts.
-- **Eval accuracy**: after-training exact-match accuracy should be higher than
-  before, since the reward directly optimizes for the correct numeric answer.
-- **Format compliance**: the format term should raise the fraction of outputs
-  that place the answer in `\boxed{}`, making answers reliably parseable even
-  when the arithmetic is still improving.
+**Reward curve** (`docs/reward_curve.png`, also written to
+`outputs/reward_curve.png`): the mean reward per step roughly doubles across the
+run, from 0.125 at step 0 to 0.250 at step 19, with the expected step-to-step
+noise because each step samples a fresh small batch of prompts.
+
+### Read this before drawing conclusions
+
+This is a tiny 20-step demonstration run, not a converged model. Its only job is
+to show that the from-scratch GRPO machinery works end to end and produces a
+rising reward signal (0.125 to 0.25). At this scale the eval accuracy barely
+moves (0/80 to 1/80) and format compliance has not emerged yet (0/80 answers
+land inside `\boxed{}` both before and after). Real accuracy and format gains
+need far more steps, many more prompts per step, and longer generations than
+this minimal RTX 5090 demo uses. Treat these numbers as a correctness check on
+the training loop, not as a measure of how well GRPO can do on this task.
 
 ## What I'd do next at larger scale
 
